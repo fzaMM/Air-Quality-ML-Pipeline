@@ -25,7 +25,10 @@ dev = [
     "mlflow>=3.6.0",
     "pytest~=8.4.1",
 ]
-
+ml = [
+"xgboost==3.0.2",
+"lightgbm==3.3.0"
+]
 [tool.setuptools.packages.find]
 where = ["src"]
 

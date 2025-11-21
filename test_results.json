@@ -1,12 +1,12 @@
 {
   "execution_metadata": {
-    "timestamp": "2025-11-14T11:09:58.775095",
-    "execution_time_seconds": 0.01,
+    "timestamp": "2025-11-21T11:35:47.029963",
+    "execution_time_seconds": 1.78,
     "runner_version": "Enhanced Test Runner v2.0",
     "environment": {
-      "python_version": "3.11.14 (main, Oct 10 2025, 12:48:11) [Clang 20.1.4 ]",
-      "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
-      "working_directory": "/mnt/c/Users/hasal/Downloads/Data Toolkit/air_quality_2"
+      "python_version": "3.12.3 (main, Apr 15 2024, 17:48:16) [MSC v.1929 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "working_directory": "C:\\Users\\ajarr\\OneDrive\\Bureau\\DataScience\\UED datascience toolkit\\AIR QUALITY\\air-quality-fgh"
     }
   },
   "test_summary": {
@@ -15,14 +15,14 @@
     "failed_tests": 1,
     "success_rate": 0.0,
     "test_modules": [
-      "feature_engineering"
+      "model_trainer"
     ]
   },
   "detailed_results": {
-    "feature_engineering": false
+    "model_trainer": false
   },
   "module_breakdown": {
-    "feature_engineering": {
+    "model_trainer": {
       "passed": false,
       "status": "FAIL"
     }

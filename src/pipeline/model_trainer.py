@@ -53,6 +53,7 @@ class ModelTrainer:
         if model_type == 'linear':
             model = LinearRegression(**params)
         # TODO Add XGBoost and LightGBM model creation (Workshop 3)
+        
         else:
             raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
         
@@ -73,15 +74,16 @@ class ModelTrainer:
         """
         logger = get_logger()
         logger.substep(f"Training {model_type.title()} Model")
+        model = self.create_model(model_type, **model_params)
 
         # TODO Add MLflow parameter logging (Workshop 4)
         
         # TODO Train the model
-        
+        model.fit(X, y)
         # TODO Store trained model
-        
+        self.trained_models[model_type] = model
         # TODO Calculate training score
-
+        train_score = model.score(X, y)
         # Logging
         with logger.indent():
             logger.model_info(f"Training R² score: {train_score:.4f}")
@@ -105,7 +107,7 @@ class ModelTrainer:
         logger = get_logger()
         
         # TODO Make predictions using model
-        
+        predictions = model.predict(X)
         # Logging
         logger.success(f"Generated {len(predictions)} predictions")
         
