@@ -7,7 +7,7 @@ For detailed evaluation with visualizations, see utils.evaluation_utils.
 
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import GroupKFold, KFold
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error, r2_score
 
 # TODO Import GridSearchCV for hyperparameter optimization (Workshop 3)
@@ -32,6 +32,9 @@ class Evaluator:
     
     def calculate_metrics(self, y_true, y_pred):
         """
+        The function evaluates how well a regression model performs by comparing 
+        true values with predicted values
+        
         Calculate comprehensive regression metrics.
         
         Args:
@@ -44,6 +47,15 @@ class Evaluator:
         # TODO Calculate comprehensive regression metrics
         
         # Create metrics dictionary
+        y_true = np.array(y_true)
+        y_pred = np.array(y_pred)
+
+        
+        rmse = root_mean_squared_error(y_true, y_pred)
+        r2 = r2_score(y_true, y_pred) #Measures how much of the variation in the target the model explains
+        mae = mean_absolute_error(y_true, y_pred)
+
+   
         metrics = {
             'rmse': rmse,
             'mae': mae,
@@ -72,20 +84,42 @@ class Evaluator:
         logger.info(f"Cross-validating {model.__class__.__name__}...", LogLevel.NORMAL)
         
         # TODO Set up GroupKFold cross-validation
-        # If groups provided, use GroupKFold with N_SPLITS and RANDOM_STATE
+        # If groups provided, use GroupKFold with N_SPLITS and N_SPLITS
         # Else if no groups provided, use KFold with N_SPLITS, shuffle=True and RANDOM_STATE
-        
+
+        if groups is not None:
+           cv = GroupKFold(N_SPLITS)
+           cv_strategy = "GroupKFold"
+           split_generator = cv.split(X, y, groups)
+        else:
+           cv = KFold(N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
+           cv_strategy = "KFold"
+           split_generator = cv.split(X, y)
+
         fold_results = []
         # TODO Perform cross-validation enumerating folds
             # Split data
+        for fold_idx, (train_idx, val_idx) in enumerate(split_generator, start=1):
+
+            X_train, X_val = X.iloc[train_idx], X.iloc[val_idx]
+            y_train, y_val = y.iloc[train_idx], y.iloc[val_idx]
             
             # Train model
+            model.fit(X_train, y_train)
             
             # Predict
+            y_pred = model.predict(X_val)
             
             # Calculate metrics and append to fold_results
+            metrics = self.calculate_metrics(y_val, y_pred)
+            fold_results.append(metrics)
             
             # Logging
+            logger.info(
+            f"Fold {fold_idx}: RMSE={metrics['rmse']:.3f}, "
+            f"MAE={metrics['mae']:.3f}, R2={metrics['r2']:.3f}",
+            LogLevel.VERBOSE
+              )
         
         # Aggregate results
         cv_results = {}
