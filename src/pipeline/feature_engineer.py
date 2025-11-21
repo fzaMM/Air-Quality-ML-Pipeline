@@ -59,12 +59,13 @@ class FeatureEngineer:
         df_features[DATE_COL] = pd.to_datetime(df_features[DATE_COL])
 
         # TODO Extract basic temporal components that affect air quality
-        df['year'] = df[DATE_COL].dt.year           # Long-term trends
-        df['month'] = df[DATE_COL].dt.month         # Seasonal patterns (heating season, etc.)
-        df['day'] = df[DATE_COL].dt.day             # Monthly patterns
-        df['quarter'] = df[DATE_COL].dt.quarter     # Quarterly business cycles
-        df['week'] = df[DATE_COL].dt.isocalendar().week.astype("int64")  # Weekly patterns
-        df['dayofweek'] = df[DATE_COL].dt.dayofweek # 0=Monday, 6=Sunday (weekday vs weekend)
+        df_features['year'] = df_features[DATE_COL].dt.year
+        df_features['month'] = df_features[DATE_COL].dt.month
+        df_features['day'] = df_features[DATE_COL].dt.day
+        df_features['quarter'] = df_features[DATE_COL].dt.quarter
+        df_features['week'] = df_features[DATE_COL].dt.isocalendar().week.astype("int64")
+        df_features['dayofweek'] = df_features[DATE_COL].dt.dayofweek
+
         
         # Logging
         logger.success("Temporal features extracted")
@@ -128,10 +129,14 @@ class FeatureEngineer:
 
         # TODO Identify categorical columns that need encoding
         # These are high-cardinality categories (many unique values)
-        categorical_cols = ['location', 'date']
+        if categorical_columns is None:
+            categorical_columns = combined_data.select_dtypes(include=['object', 'category','datetime']).columns.tolist()
+            # Exclude any columns that should not be encoded
+            exclude_cols = ['id']
+            categorical_columns = [col for col in categorical_columns if col not in exclude_cols]
 
         # TODO Apply label encoding: convert each unique category to a unique integer
-        for col in categorical_cols:
+        for col in categorical_columns:
             if col in combined_data.columns:
                 combined_data[col] = le.fit_transform(combined_data[col])
                 
@@ -164,9 +169,8 @@ class FeatureEngineer:
         selector_kbest = SelectKBest(score_func=f_regression, k=k)
         selector_kbest.fit_transform(X, y)
 
-
         # TODO Get selected feature names and their scores
-        selected_features_kbest = np.array(self.feature_columns)[selector_kbest.get_support()]
+        selected_features_kbest = np.array(X.columns)[selector_kbest.get_support()]
         scores_kbest = selector_kbest.scores_[selector_kbest.get_support()]
 
         # TODO Create a summary DataFrame for selected features only
@@ -208,9 +212,11 @@ class FeatureEngineer:
         # TODO Fit RFE and transform features
         selector_rfe.fit_transform(X, y)
         
+        if self.feature_columns is None:
+            self.feature_columns = X.columns.tolist()    
 
         # TODO Get selected features and their rankings
-        selected_features_rfe = np.array(self.feature_columns)[selector_rfe.support_]
+        selected_features_rfe = np.array(X.columns)[selector_rfe.support_]
         feature_rankings = selector_rfe.ranking_[selector_rfe.support_]
 
         # Logging
