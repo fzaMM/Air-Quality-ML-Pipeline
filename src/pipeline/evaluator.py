@@ -10,8 +10,8 @@ import numpy as np
 from sklearn.model_selection import GroupKFold, KFold
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error, r2_score
 
-# TODO Import GridSearchCV for hyperparameter optimization (Workshop 3)
-
+#Import GridSearchCV for hyperparameter optimization (Workshop 3)
+from sklearn.model_selection import GridSearchCV
 # TODO Import MLflow (Workshop 4)
 
 from utils.config import N_SPLITS, RANDOM_STATE
@@ -166,12 +166,32 @@ class Evaluator:
         
         # TODO Add hyperparameter optimization with geographic cross-validation (Workshop 3)
         # Set up cross-validation strategy
+        if groups is not None:
+            cv = GroupKFold(n_splits=N_SPLITS)
+            cv_strategy = "GroupKFold"
+        else:
+            cv = KFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
+            cv_strategy = "KFold"
         
         # Configure GridSearchCV with geographic cross-validation
-        
+        gs = GridSearchCV(
+        estimator=model,
+        param_grid=param_grid,
+        scoring="neg_root_mean_squared_error",  # minimize RMSE
+        cv=cv,
+        n_jobs=-1,
+        verbose=2 if logger.level >= LogLevel.VERBOSE else 0
+        )
         # Fit GridSearchCV
+        if groups is not None:
+           gs.fit(X, y, groups=groups)
+        else:
+           gs.fit(X, y)
         
         # Extract results (GridSearchCV returns negative RMSE, convert to positive)
+        best_model = gs.best_estimator_
+        best_params = gs.best_params_
+        best_score = -gs.best_score_
         
         # Logging
         logger.success(f"Best RMSE: {best_score:.3f}")
