@@ -89,7 +89,11 @@ def run_pipeline(args):
         # TODO Add MLflow dataset logging (Workshop 4)
         if args.mlflow:
             # Log dataset inline (no separate function)
-            mlflow.log_artifact("train_sample.csv", artifact_path="dataset")
+            train_csv_path = Path("data/train.csv")
+            mlflow.log_artifact(str(train_csv_path), artifact_path="dataset")
+            test_csv_path = Path("data/test.csv")
+            mlflow.log_artifact(str(test_csv_path), artifact_path="dataset")
+
             # Log dataset metrics
             mlflow.log_param("train_samples", train_data.shape[0])
             mlflow.log_param("train_features", train_data.shape[1])
@@ -280,6 +284,7 @@ def run_pipeline(args):
 
         end_time = time.time()
         execution_time = format_time_elapsed(start_time, end_time)
+        execution_time_sec = end_time - start_time
 
         summary = {
             'Model': model_name,
@@ -298,7 +303,7 @@ def run_pipeline(args):
             mlflow.log_param("n_features_selected", len(selected_features))
             mlflow.log_param("feature_selection_method", args.method)
             mlflow.log_param("optimization_enabled", args.optimize)
-            mlflow.log_metric("pipeline_execution_time", execution_time)
+            mlflow.log_metric("pipeline_execution_time", execution_time_sec)
 
         logger.pipeline_complete(end_time - start_time)
 
