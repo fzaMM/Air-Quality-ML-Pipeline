@@ -11,7 +11,8 @@ import joblib
 from sklearn.linear_model import LinearRegression, Ridge, Lasso
 
 # TODO Import additional models (Workshop 3)
-
+from xgboost import XGBRegressor
+from lightgbm import LGBMRegressor
 # TODO Import MLflow (Workshop 4)
 
 from utils.config import MODEL_TYPES, RANDOM_STATE, TARGET_COL, CITY_COL
@@ -53,9 +54,32 @@ class ModelTrainer:
         if model_type == 'linear':
             model = LinearRegression(**params)
         # TODO Add XGBoost and LightGBM model creation (Workshop 3)
+        # XGBoost
+        elif model_type == 'xgboost':
+            try:
+                model = XGBRegressor(
+                objective='reg:squarederror',
+                random_state=RANDOM_STATE,
+                **params
+            )      
+            except Exception as e:
+                raise ImportError("XGBoost is not installed or failed to initialize.") from e
+
+    # LightGBM
+        elif model_type == 'lightgbm':
+            try:
+                 model = LGBMRegressor(
+                objective='regression',
+                verbose=-1,
+                random_state=RANDOM_STATE,
+                **params
+            )
+            except Exception as e:
+                raise ImportError("LightGBM is not installed or failed to initialize.") from e
+
         else:
             raise ValueError(f"Unknown model type: {model_type}. Available: {MODEL_TYPES}")
-        
+
         return model
     
     def train_single_model(self, X, y, model_type='linear', **model_params):
@@ -73,15 +97,15 @@ class ModelTrainer:
         """
         logger = get_logger()
         logger.substep(f"Training {model_type.title()} Model")
+        model = self.create_model(model_type, **model_params)
 
         # TODO Add MLflow parameter logging (Workshop 4)
-        
         # TODO Train the model
-        
+        model.fit(X, y)
         # TODO Store trained model
-        
+        self.trained_models[model_type] = model
         # TODO Calculate training score
-
+        train_score = model.score(X, y)
         # Logging
         with logger.indent():
             logger.model_info(f"Training R² score: {train_score:.4f}")
@@ -105,7 +129,7 @@ class ModelTrainer:
         logger = get_logger()
         
         # TODO Make predictions using model
-        
+        predictions = model.predict(X)
         # Logging
         logger.success(f"Generated {len(predictions)} predictions")
         
