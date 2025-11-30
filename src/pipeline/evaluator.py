@@ -13,7 +13,7 @@ from sklearn.metrics import root_mean_squared_error, mean_absolute_error, r2_sco
 #Import GridSearchCV for hyperparameter optimization (Workshop 3)
 from sklearn.model_selection import GridSearchCV
 # TODO Import MLflow (Workshop 4)
-
+import mlflow
 from utils.config import N_SPLITS, RANDOM_STATE
 from utils.logger import get_logger, LogLevel
 
@@ -129,14 +129,18 @@ class Evaluator:
             cv_results[f'{metric}_mean'] = np.mean(values)
             cv_results[f'{metric}_std'] = np.std(values)
         
-        # TODO Add MLflow cross-validation metrics logging (Workshop 4)       
+        # TODO Add MLflow cross-validation metrics logging (Workshop 4) 
+        try:      
             # Log cross-validation results (metrics only - must be numeric)
-            
+            cv_metrics = {f"cv_{k}": float(v) for k, v in cv_results.items()}
             # Add additional CV metadata (metrics only - must be numeric)
-            
-            
+            mlflow.log_metrics(cv_metrics)
             # Log strategy as parameter (strings allowed in parameters)
-
+            mlflow.log_param("cv_strategy", cv_strategy)
+            mlflow.log_param("cv_n_splits", N_SPLITS)
+            mlflow.log_param("cv_n_samples", len(X))
+        except Exception as e:
+            logger.warning(f"MLflow logging for CV failed: {e}")
         # Logging
         if logger.level >= LogLevel.NORMAL:
             print(f"  Average: RMSE={cv_results['rmse_mean']:.3f}±{cv_results['rmse_std']:.3f}")

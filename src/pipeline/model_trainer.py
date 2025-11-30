@@ -14,7 +14,7 @@ from sklearn.linear_model import LinearRegression, Ridge, Lasso
 from xgboost import XGBRegressor
 from lightgbm import LGBMRegressor
 # TODO Import MLflow (Workshop 4)
-
+import mlflow
 from utils.config import MODEL_TYPES, RANDOM_STATE, TARGET_COL, CITY_COL
 from .evaluator import Evaluator
 from utils.logger import get_logger
@@ -100,6 +100,13 @@ class ModelTrainer:
         model = self.create_model(model_type, **model_params)
 
         # TODO Add MLflow parameter logging (Workshop 4)
+        if mlflow.active_run():
+            mlflow.log_params({
+                "model_type": model_type,
+                "n_features": X.shape[1],
+                "n_samples": X.shape[0],
+                **model_params  # log all additional model hyperparameters
+    })
         # TODO Train the model
         model.fit(X, y)
         # TODO Store trained model
