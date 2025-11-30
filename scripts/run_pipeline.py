@@ -136,7 +136,7 @@ def run_pipeline(args):
             if not param_grid:
                 logger.warning(f"No parameter grid defined for {args.model}, using default parameters")
                 with logger.timer("Cross-validation"):
-                    cv_results = evaluator.cross_validate(
+                    cv_results = evaluator.cross_validate_model(
                         model=model,
                         X=X,
                         y=y,
@@ -149,7 +149,7 @@ def run_pipeline(args):
                 
                 with logger.timer("Hyperparameter optimization"):
                     # Perform hyperparameter optimization
-                    best_model, opt_results = evaluator.hyperparameter_optimization_cv(
+                    best_model, best_params, best_score = evaluator.hyperparameter_optimization_cv(
                         model=model,
                         X=X,
                         y=y,
@@ -171,7 +171,7 @@ def run_pipeline(args):
 
                     # Quick evaluation to get full cv_results format
                     with logger.timer("Final cross-validation with optimized model"):
-                        cv_results = evaluator.cross_validate(
+                        cv_results = evaluator.cross_validate_model(
                             model=model,
                             X=X,
                             y=y,

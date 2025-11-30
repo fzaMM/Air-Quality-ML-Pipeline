@@ -24,7 +24,7 @@ dependencies = [
 dev = [
     "ipykernel~=6.29.5",
     "jupyter~=1.1.1",
-    "mlflow>=3.6.0",
+    "mlflow==3.1.1",
     "pytest~=8.4.1",
 ]
 
