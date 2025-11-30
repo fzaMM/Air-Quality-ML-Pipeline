@@ -25,6 +25,7 @@ from utils.logger import get_logger, set_log_level, log_level_from_string, LogLe
 from utils.utils import format_time_elapsed
 
 # TODO Import parameter grids for optimization (Workshop 3)
+from utils.config import DEFAULT_PARAM_GRIDS
 
 # TODO Import MLflow (Workshop 4)
 
@@ -113,30 +114,73 @@ def run_pipeline(args):
           
         # TODO Prepare data X, y, and groups for cross-validation
         X = train_features[selected_features]
-        y = train_data['pm25']
+        y = train_data['pm2_5']
         groups = train_data['city']
 
         if not args.optimize:
             with logger.timer("Cross-validation"):
                 # TODO Standard cross-validation using Evaluator
-                cv_results = evaluator.cross_validate(
+                cv_results = evaluator.cross_validate_model(
                 model=model,
                 X=X,
                 y=y,
                 groups=groups
                )
         # TODO Add hyperparameter optimization logic (Workshop 3)
+        else :
+
 
             # Get parameter grid for the model
+            param_grid = DEFAULT_PARAM_GRIDS.get(args.model, {})
             # If no grid is defined, use default parameters
-            # If grid is defined, perform optimization        
-                # Perform hyperparameter optimization
+            if not param_grid:
+                logger.warning(f"No parameter grid defined for {args.model}, using default parameters")
+                with logger.timer("Cross-validation"):
+                    cv_results = evaluator.cross_validate(
+                        model=model,
+                        X=X,
+                        y=y,
+                        groups=groups
+                    )
+            else :
+            # If grid is defined, perform optimization  
+                logger.info(f"Performing hyperparameter optimization")
+                logger.info(f"Parameter grid: {param_grid}")      
+                
+                with logger.timer("Hyperparameter optimization"):
+                    # Perform hyperparameter optimization
+                    best_model, opt_results = evaluator.hyperparameter_optimization_cv(
+                        model=model,
+                        X=X,
+                        y=y,
+                        groups=groups,
+                        param_grid=param_grid
+                    )
+                    if hasattr(best_model, 'best_params_'):
+                        logger.info(f"Best parameters: {best_model.best_params_}")
+                    else:
+                        # For direct model (not GridSearchCV)
+                        logger.info(f"Best parameters: {best_model.get_params()}")
+
+
 
                     # Add MLflow hyperparameter optimization logging (Workshop 4)
 
                     # Use optimized model for final evaluation
+                    model = best_model
 
                     # Quick evaluation to get full cv_results format
+                    with logger.timer("Final cross-validation with optimized model"):
+                        cv_results = evaluator.cross_validate(
+                            model=model,
+                            X=X,
+                            y=y,
+                            groups=groups
+                        )
+                    
+                    logger.info(f"Optimized RMSE: {cv_results['rmse_mean']:.3f} ± {cv_results['rmse_std']:.3f}")
+                    logger.info(f"Optimized R²: {cv_results['r2_mean']:.3f} ± {cv_results['r2_std']:.3f}")
+
 
         # Extract results for compatibility
         mean_rmse = cv_results['rmse_mean']
@@ -225,6 +269,14 @@ def run_pipeline(args):
             'selected_features': selected_features,
             'execution_time': execution_time
         }
+    except Exception as e:
+        logger.error(f"Pipeline failed: {str(e)}")
+        raise
+    
+    finally:
+        # TODO End MLflow run (Workshop 4)
+        pass
+
     # TODO End MLflow run (Workshop 4)
 
 
@@ -275,6 +327,10 @@ def parse_arguments():
     )
 
     # TODO Add MLflow tracking argument --mlflow (Workshop 4)
+    parser.add_argument(
+        '--mlflow', action='store_true',
+        help='Enable MLflow tracking and model logging'
+    )
     
     return parser.parse_args()
 
