@@ -109,12 +109,22 @@ def run_pipeline(args):
         evaluator = Evaluator()
 
         # TODO Create model for cross-validation
-
+        model = trainer.create_model(args.model)
+          
         # TODO Prepare data X, y, and groups for cross-validation
+        X = train_features[selected_features]
+        y = train_data['pm25']
+        groups = train_data['city']
 
         if not args.optimize:
             with logger.timer("Cross-validation"):
                 # TODO Standard cross-validation using Evaluator
+                cv_results = evaluator.cross_validate(
+                model=model,
+                X=X,
+                y=y,
+                groups=groups
+               )
         # TODO Add hyperparameter optimization logic (Workshop 3)
 
             # Get parameter grid for the model

@@ -146,6 +146,7 @@ class Evaluator:
     
     def hyperparameter_optimization_cv(self, model, param_grid, X, y, groups=None):
         """
+        hyperparameters = settings to choose before training a machine-learning model
         Perform hyperparameter optimization using GridSearchCV with geographic cross-validation.
         
         This method combines GridSearchCV with GroupKFold to ensure that entire cities
@@ -182,6 +183,7 @@ class Evaluator:
         n_jobs=-1,
         verbose=2 if logger.level >= LogLevel.VERBOSE else 0
         )
+        
         # Fit GridSearchCV
         if groups is not None:
            gs.fit(X, y, groups=groups)
