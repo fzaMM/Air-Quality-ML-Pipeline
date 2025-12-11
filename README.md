@@ -56,29 +56,29 @@ There is a risk that the model would be biased toward Kampala's patterns and wit
 ## Project Structure
 
 [Describe your project organization here]
-
 AIR-QUALITY-FGH/
 ├── data/
-│   ├── test.cvs                # test data
-│   └── train.csv               # training data
+│   ├── test.cvs
+│   └── train.csv
 ├── mlruns/
 ├── notebooks/
-│   └── air_quality.ipynb       # The exploratory notebook code
+│   └── air_quality.ipynb
 ├── scripts/
 │   ├── crypto_utils.py
-│   ├── run_pipeline.py         # ML Pipeline
-│   └── run_tests.py            # Test runner
+│   ├── run_pipeline.py
+│   └── run_tests.py
 ├── src/
 │   ├── pipeline/
-│   │   ├── data_processor.py   # Data preprocessing module
-│   │   ├── evaluator.py        # Model evaluation module
-│   │   ├── feature_engineer.py # Feature engineering module
-│   │   └── model_trainer.py    # Model training module
+│   │   ├── data_processor.py
+│   │   ├── evaluator.py
+│   │   ├── feature_engineer.py
+│   │   └── model_trainer.py
 │   └── utils/
-│       └── config.py           # Configuration
-├── tests/                      # Pipeline tests
-├── pyproject.toml              # Project configuration
-└── README.md                   # Project documentation
+│       └── config.py
+├── tests/
+├── pyproject.toml
+└── README.md
+
 
 
 
