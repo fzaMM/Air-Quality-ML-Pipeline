@@ -187,7 +187,7 @@ Creating Geographic Folds
   Average: RMSE=34.988±12.670
 
 ```
-- selectkbest selected features related to : CO, NO2, aerosol, O3... + year, location
+- selectkbest prioritizes features related to CO, NO2, aerosol indices, O3, Categorical features (location, year) and Solar angles.
 - R2 is negative : the provided predictions are worse than predicting by the mean.
 - RMSE is unstable across the folds (sd=12.670), the model depends highly on the training data.
 - Linear model is too simple for this prediction problem
@@ -220,7 +220,7 @@ Creating Geographic Folds
 
 
 ```
-- Better RMSE and R2, but the model is still unstable.
+- Better RMSE and R2, but the model is still unstable and can't distinguish between the WH0 airquality categories.
 
 ### Model: xgboost, Selection Method: rfe
 
@@ -260,6 +260,8 @@ Creating Geographic Folds
   Average: RMSE=27.257±15.098
 
 ```
+The model is even more unstable and can't distinguish between the WH0 airquality categories.
+
 ### Model: lightgbm, Selection Method: rfe
 
 ```
@@ -318,6 +320,36 @@ Creating Geographic Folds
   Average: RMSE=27.223±14.984
 
 ```
+- RFE prioritizes major pollutant column densities (SO2, CO, NO2, HCHO, O3), multiple measurement variants (AMF, slant columns) and Cloud surface albedo. It is curious that no temporal-spatial features were included.
+
+### Model: lightgbm, Selection Method: rfe, 20 features
+
+```
+🎯 [11:38:46] RESULTS SUMMARY
+├── Model: lightgbm
+├── RMSE: 27.442
+├── R²: 0.089
+├── Features: 20
+├── Selection Method: rfe
+├── Optimized: True
+├── Execution Time: -979.5 seconds
+
+ℹ️  Cross-validating LGBMRegressor...
+ℹ️  Fold 1: RMSE=14.009, MAE=9.341, R2=0.046
+ℹ️  Fold 2: RMSE=24.870, MAE=10.457, R2=0.008
+ℹ️  Fold 3: RMSE=51.781, MAE=24.565, R2=0.039
+ℹ️  Fold 4: RMSE=19.109, MAE=11.992, R2=0.263
+  Average: RMSE=27.442±14.568
+
+```
+
+After testing 3 different models with several configurations and optimized hyperparameters, the best result achieved is:
+
+R² = 0.121 (explains only 12% of PM2.5 variation)
+RMSE = 27.22 ± 15.0 (wildly inconsistent predictions) Model : lightgbm optimized, 15 features 
+This means the models are barely better than random guessing or predicting the average PM2.5 value for every observation. Moreover, it can't distinguish between the WH0 airquality categories.
+There is a significant geographic overfitting : The model learns Kampala's patterns (over represented city) reasonably well in comparison with others.
+
 ## Methodology
 
 [Describe your analytical approach:
@@ -326,11 +358,30 @@ Creating Geographic Folds
 - Model selection rationale
 - Evaluation methodology]
 
+- Data preprocessing steps : 
+     - Loading the data
+     - Handling missing values (forward, backward fillin + dropping excessively missing values)
+     - Creating geographic folds
+- Feature engineering strategy :
+     - Extracting temporal features (day, month, hour...)
+     - Extracting geographic features (latitude_longitude instead of latitude and longitude)
+     - Encoding Categorical features (ex : location)
+     - Feature selection : Statistical method (selectkbes), RFE
+- Model selection :
+     - Models tested : linar regression, LightGBM, XGboost
+     Linear Regression as a baseline to understand if relationships are linear, XGBoost and LightGBM because they handle non-linear relationships and are robust to overfitting
+- Evaluation methodology : 
+     - Metrics : R2, RMSE
+    R2 calculates the percentage of variance explained by the model. (the higher the better)
+    RMSE calculates the route mean squared error. (The lower the better)
+    The stability of the model accross the folds was also taken into account
+
 ## Authors
 
 [Add team member names and task distribution:
-- **Student 1 Name**: [Specific tasks and contributions]
-- **Student 2 Name**: [Specific tasks and contributions]
+- **ALAOUI-MRANI Fatima-ezzahra**: Notebook, Evaluator, MLOPS, Evaluation and business impact.
+- **AJARRA Ghita**: Notebook, Model trainer, MLOPS, Evaluation and business impact.
+- **SALAME Hajar**: Notebook, Feature engineering, MLOPS, Evaluation and business impact.
 
 Example:
 - **Alice Dupont**: Data preprocessing, feature engineering, model evaluation
