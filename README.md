@@ -56,28 +56,32 @@ There is a risk that the model would be biased toward Kampala's patterns and wit
 ## Project Structure
 
 [Describe your project organization here]
+
+
+```
 AIR-QUALITY-FGH/
 ├── data/
-│   ├── test.cvs
-│   └── train.csv
+│   ├── test.cvs                # test data
+│   └── train.csv               # training data
 ├── mlruns/
 ├── notebooks/
-│   └── air_quality.ipynb
+│   └── air_quality.ipynb       # The exploratory notebook code
 ├── scripts/
 │   ├── crypto_utils.py
-│   ├── run_pipeline.py
-│   └── run_tests.py
+│   ├── run_pipeline.py         # ML Pipeline
+│   └── run_tests.py            # Test runner
 ├── src/
 │   ├── pipeline/
-│   │   ├── data_processor.py
-│   │   ├── evaluator.py
-│   │   ├── feature_engineer.py
-│   │   └── model_trainer.py
+│   │   ├── data_processor.py   # Data preprocessing module
+│   │   ├── evaluator.py        # Model evaluation module
+│   │   ├── feature_engineer.py # Feature engineering module
+│   │   └── model_trainer.py    # Model training module
 │   └── utils/
-│       └── config.py
-├── tests/
-├── pyproject.toml
-└── README.md
+│       └── config.py           # Configuration
+├── tests/                      # Pipeline tests
+├── pyproject.toml              # Project configuration
+└── README.md                   # Project documentation
+```
 
 
 
@@ -137,7 +141,183 @@ MLflow Experiment Tracking
 - Cross-validation results
 - Feature importance rankings
 - Comparison between different models]
+### Model: linear, Selection Method: selectkbest
+```
+🎯 [23:56:58] RESULTS SUMMARY
+├── Model: linear
+├── RMSE: 34.988
+├── R²: -1.976
+├── Features: 15
+├── Selection Method: selectkbest
+├── Optimized: False
+├── Execution Time: 17.0 seconds
 
+
+ℹ️  Top 15 features selected by selectkbest:
+
+ Feature        Score
+1             carbonmonoxide_co_column_number_density  1543.495304
+5   nitrogendioxide_tropospheric_no2_column_number...   790.580644
+4           nitrogendioxide_no2_column_number_density   783.306277
+6     nitrogendioxide_no2_slant_column_number_density   639.154147
+14                                           location   545.865640
+10                          ozone_solar_azimuth_angle   442.589616
+9                  uvaerosolindex_solar_azimuth_angle   441.400153
+3                  carbonmonoxide_solar_azimuth_angle   429.469927
+0                  sulphurdioxide_solar_azimuth_angle   420.617939
+8                    formaldehyde_solar_azimuth_angle   418.661066
+7                 nitrogendioxide_solar_azimuth_angle   417.926555
+12                          cloud_solar_azimuth_angle   416.751991
+11                               cloud_surface_albedo   409.845674
+2                      carbonmonoxide_sensor_altitude   374.145415
+13                                               year   373.267510
+
+Creating Geographic Folds
+├── ℹ️  Fold distribution by city:
+├── ℹ️    Fold 1: ['Kampala'] (5596 samples)
+├── ℹ️    Fold 2: ['Nairobi'] (1500 samples)
+├── ℹ️    Fold 3: ['Lagos'] (852 samples)
+├── ℹ️    Fold 4: ['Bujumbura'] (123 samples)
+
+ℹ️  Cross-validating LinearRegression...
+ℹ️  Fold 1: RMSE=43.316, MAE=12.051, R2=-8.117
+ℹ️  Fold 2: RMSE=25.208, MAE=10.349, R2=-0.019
+ℹ️  Fold 3: RMSE=51.141, MAE=25.833, R2=0.062
+ℹ️  Fold 4: RMSE=20.285, MAE=12.249, R2=0.170
+  Average: RMSE=34.988±12.670
+
+```
+- selectkbest selected features related to : CO, NO2, aerosol, O3... + year, location
+- R2 is negative : the provided predictions are worse than predicting by the mean.
+- RMSE is unstable across the folds (sd=12.670), the model depends highly on the training data.
+- Linear model is too simple for this prediction problem
+
+### Model: xgboost, Selection Method: selectkbest
+```
+🎯 [00:10:24] RESULTS SUMMARY
+├── Model: xgboost
+├── RMSE: 27.644
+├── R²: 0.090
+├── Features: 15
+├── Selection Method: selectkbest
+├── Optimized: True
+├── Execution Time: 1m 45.3s
+
+                                              year   373.26751
+Creating Geographic Folds
+├── ℹ️  Fold distribution by city:
+├── ℹ️    Fold 1: ['Kampala'] (5596 samples)
+├── ℹ️    Fold 2: ['Nairobi'] (1500 samples)
+├── ℹ️    Fold 3: ['Lagos'] (852 samples)
+├── ℹ️    Fold 4: ['Bujumbura'] (123 samples)
+
+ℹ️  Cross-validating XGBRegressor...
+ℹ️  Fold 1: RMSE=13.314, MAE=9.017, R2=0.139
+ℹ️  Fold 2: RMSE=25.006, MAE=10.677, R2=-0.003
+ℹ️  Fold 3: RMSE=52.486, MAE=25.024, R2=0.012
+ℹ️  Fold 4: RMSE=19.768, MAE=11.821, R2=0.212
+  Average: RMSE=27.644±14.929
+
+
+```
+- Better RMSE and R2, but the model is still unstable.
+
+### Model: xgboost, Selection Method: rfe
+
+```
+🎯 [00:29:58] RESULTS SUMMARY
+├── Model: xgboost
+├── RMSE: 27.257
+├── R²: 0.121
+├── Features: 15
+├── Selection Method: rfe
+├── Optimized: True
+├── Execution Time: 2m 10.3s
+
+ℹ️  Top 15 features selected by RFE:
+                                              Feature  Coefficient
+0            sulphurdioxide_so2_column_number_density            1
+1        sulphurdioxide_so2_column_number_density_amf            1
+2      sulphurdioxide_so2_slant_column_number_density            1
+3       sulphurdioxide_so2_column_number_density_15km            1
+4             carbonmonoxide_co_column_number_density            1
+5           nitrogendioxide_no2_column_number_density            1
+6   nitrogendioxide_tropospheric_no2_column_number...            1
+7   nitrogendioxide_stratospheric_no2_column_numbe...            1
+8     nitrogendioxide_no2_slant_column_number_density            1
+9   formaldehyde_tropospheric_hcho_column_number_d...            1
+10      formaldehyde_hcho_slant_column_number_density            1
+11                     ozone_o3_column_number_density            1
+12                 ozone_o3_column_number_density_amf            1
+13               ozone_o3_slant_column_number_density            1
+14                               cloud_surface_albedo            1
+
+ℹ️  Cross-validating XGBRegressor...
+ℹ️  Fold 1: RMSE=13.161, MAE=8.867, R2=0.158
+ℹ️  Fold 2: RMSE=24.956, MAE=10.797, R2=0.001
+ℹ️  Fold 3: RMSE=52.388, MAE=25.035, R2=0.016
+ℹ️  Fold 4: RMSE=18.524, MAE=11.679, R2=0.308
+  Average: RMSE=27.257±15.098
+
+```
+### Model: lightgbm, Selection Method: rfe
+
+```
+🎯 [01:06:07] RESULTS SUMMARY
+├── Model: lightgbm
+├── RMSE: 27.667
+├── R²: 0.083
+├── Features: 15
+├── Selection Method: selectkbest
+├── Optimized: True
+├── Execution Time: 31m 22.4s
+
+ℹ️  Cross-validating LGBMRegressor...
+ℹ️  Fold 1: RMSE=13.669, MAE=9.213, R2=0.092
+ℹ️  Fold 2: RMSE=25.007, MAE=10.710, R2=-0.003
+ℹ️  Fold 3: RMSE=52.408, MAE=24.722, R2=0.015
+ℹ️  Fold 4: RMSE=19.582, MAE=11.783, R2=0.226
+  Average: RMSE=27.667±14.837
+```
+### Model: lightgbm, Selection Method: rfe
+
+
+```
+🎯 [01:49:53] RESULTS SUMMARY
+├── Model: lightgbm
+├── RMSE: 27.223
+├── R²: 0.114
+├── Features: 15
+├── Selection Method: rfe
+├── Optimized: True
+├── Execution Time: 34m 6.9s
+
+  Top 15 features selected by RFE:
+                                              Feature  Coefficient
+0            sulphurdioxide_so2_column_number_density            1
+1        sulphurdioxide_so2_column_number_density_amf            1
+2      sulphurdioxide_so2_slant_column_number_density            1
+3       sulphurdioxide_so2_column_number_density_15km            1
+4             carbonmonoxide_co_column_number_density            1
+5           nitrogendioxide_no2_column_number_density            1
+6   nitrogendioxide_tropospheric_no2_column_number...            1
+7   nitrogendioxide_stratospheric_no2_column_numbe...            1
+8     nitrogendioxide_no2_slant_column_number_density            1
+9   formaldehyde_tropospheric_hcho_column_number_d...            1
+10      formaldehyde_hcho_slant_column_number_density            1
+11                     ozone_o3_column_number_density            1
+12                 ozone_o3_column_number_density_amf            1
+13               ozone_o3_slant_column_number_density            1
+14                               cloud_surface_albedo            1
+
+ℹ️  Cross-validating LGBMRegressor...
+ℹ️  Fold 1: RMSE=13.683, MAE=9.038, R2=0.090
+ℹ️  Fold 2: RMSE=24.972, MAE=10.589, R2=0.000
+ℹ️  Fold 3: RMSE=52.221, MAE=24.598, R2=0.022
+ℹ️  Fold 4: RMSE=18.015, MAE=11.848, R2=0.345
+  Average: RMSE=27.223±14.984
+
+```
 ## Methodology
 
 [Describe your analytical approach:
