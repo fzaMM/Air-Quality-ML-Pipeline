@@ -4,58 +4,65 @@ A machine learning pipeline for air quality prediction using time-series data wi
 
 ## Overview
 
-[Describe your project objectives and business context here]
-Air quality is a critical environmental and health issue. PM2.5 (particulate matter ≤ 2.5 micrometers) is particularly dangerous as these tiny particles can penetrate deep into lungs and bloodstream.
-Using authentic measurement data from African cities, we'll train several models to predict PM2.5.
-
+Air quality is a critical environmental and health issue. PM2.5 (particulate matter ≤ 2.5 micrometers) is particularly dangerous as these tiny particles can penetrate deep into lungs and bloodstream. Using authentic measurement data from African cities, we'll train several models to predict PM2.5 concentrations.
 ## Dataset Description
 
-[Provide details about your dataset:
-- Data source and collection period
-- Number of records and features
-- Key variables and their meanings
-- Data quality notes]
+**Data Volume**
 
-The Dataset we're using is split to :
-
-- Training data : includes 8071 observations
-- Test data : includes 2783 observations
-The data includes 80 features (target included).
+- Training data: 8,071 observations
+- Test data: 2,783 observations
+- Total features: 80 (including target)
 
 **Key variables**
 
-- Direct Pollutant Measurements features : nitrogendioxide_tropospheric_no2_column_number_density, carbonmonoxide_co_column_number_density, formaldehyde_tropospheric_hcho_column_number_density, sulphurdioxide_so2_column_number_density...
-These gases often correlate with combustion, industrial activity, or atmospheric chemistry processes that generate PM2.5.
-- Aerosol Indicators : uvaerosolindex_absorbing_aerosol_index, uvaerosollayerheight_aerosol_height...
-Aerosol is directly related to particulate matter.
-- Temporal/Spatial Features : city, country, site_latitude, site_longitude, date...
+Our dataset contains three main categories of features:
 
-The data covers 4 cities : Lagos, Nairobi, Bujumbura and Kampala within a date range that goes from 2023-01-01 to 2024-02-26.
-Data quality
+1. Direct Pollutant Measurements
 
-**Missing values** (training data):
+Gases that correlate with combustion, industrial activity, or atmospheric chemistry processes generating PM2.5:
+
+   - nitrogendioxide_tropospheric_no2_column_number_density
+   - carbonmonoxide_co_column_number_density
+   - formaldehyde_tropospheric_hcho_column_number_density
+   - sulphurdioxide_so2_column_number_density
+
+2. Aerosol Indicators
+
+Features directly related to particulate matter:
+
+   - uvaerosolindex_absorbing_aerosol_index
+   - uvaerosollayerheight_aerosol_height
+
+3. Temporal & Spatial Features
+
+   - Cities: Lagos, Nairobi, Bujumbura, Kampala
+   - Geographic coordinates: site_latitude, site_longitude
+   - Date range: 2023-01-01 to 2024-02-26
+
+**Data Quality Issues**
+
+
+1. Missing values (training data):
 
 - 7 features are missing from more than 90% of the observations.
 - 48 features are missing from 30% to 65% of the observations.
 - 15 features are missing from less than 2% of the observations.
 10 features, including temporal and spatial features and the target, are never missing.
 
+The excessively missing features (>70%) were dropped due to insufficient information. For other missing values, we leveraged temporal dependencies where adjacent time points are correlated, enabling city-specific imputation.
 
 
-The excessively missing values (>70%) are not very abundant (<9% of the features), so they can be dropped.
-There is a possibility to handle the other missing data within each city due to the temporal dependencies where adjacent time points are correlated.
 
-Unequal spatial coverage :
+2. Spatial Coverage Imbalance
 
 - Kampala : 61% of the data
 - Nairobi : 16% of the data
 - Lagos : 9% of the data
 - Bujumbura : 1,3% of the data
+
 There is a risk that the model would be biased toward Kampala's patterns and with higher uncertainty for other underrepresented cities.
 
 ## Project Structure
-
-[Describe your project organization here]
 
 
 ```
@@ -113,276 +120,158 @@ uv run python scripts/run_pipeline.py --model linear --method rfe --n-features 1
 
 ### Advanced Models
 
-[Add your advanced models usage here]
+The pipeline supports three model types:
+- Linear Regression: Baseline model for understanding linear relationships
+- XGBoost: Industry-standard gradient boosting with optimized performance
+- LightGBM: Fast gradient boosting using histogram-based algorithms
 
-XGBoost: Industry-standard gradient boosting with optimized performance
-LightGBM: Fast gradient boosting using histogram-based algorithms
-
-Both models are ensemble methods that iteratively improve predictions,
-handle missing data natively, and provide robust performance on tabular data.
+Both XGBoost and LightGBM are ensemble methods that:
+- Iteratively improve predictions through boosting
+- Provide robust performance on tabular data
+- Offer feature importance rankings
 MLflow Experiment Tracking
 
 ### MLflow Experiment Tracking
 
-[Add your MLflow usage here]
+Experiments were initially run locally in VSCode and results manually recorded. The ability to compare runs systematically was limited.
+MLflow helped centralizing the storage and the tracking.  
+
+Screenshots from MLflow are on the folder MLFLOW on gitlab.
 
 ## Key Findings
 
-[Summarize your main analytical findings here:
-- Key patterns discovered in the data
-- Most important features for prediction
-- Model performance comparisons
-- Business insights and recommendations]
+- XGBoost offers best balance of performance and speed
+- LightGBM achieves marginal RMSE improvement at 16x computational cost
+- Linear model, despite being fastest, is completely unusable
+- None of the models achieve production-ready performance
 
 ## Model Performance
 
-[Document your model results:
-- Performance metrics (RMSE, MAE, R²)
-- Cross-validation results
-- Feature importance rankings
-- Comparison between different models]
-### Model: linear, Selection Method: selectkbest
-```
-🎯 [23:56:58] RESULTS SUMMARY
-├── Model: linear
-├── RMSE: 34.988
-├── R²: -1.976
-├── Features: 15
-├── Selection Method: selectkbest
-├── Optimized: False
-├── Execution Time: 17.0 seconds
 
 
-ℹ️  Top 15 features selected by selectkbest:
-
- Feature        Score
-1             carbonmonoxide_co_column_number_density  1543.495304
-5   nitrogendioxide_tropospheric_no2_column_number...   790.580644
-4           nitrogendioxide_no2_column_number_density   783.306277
-6     nitrogendioxide_no2_slant_column_number_density   639.154147
-14                                           location   545.865640
-10                          ozone_solar_azimuth_angle   442.589616
-9                  uvaerosolindex_solar_azimuth_angle   441.400153
-3                  carbonmonoxide_solar_azimuth_angle   429.469927
-0                  sulphurdioxide_solar_azimuth_angle   420.617939
-8                    formaldehyde_solar_azimuth_angle   418.661066
-7                 nitrogendioxide_solar_azimuth_angle   417.926555
-12                          cloud_solar_azimuth_angle   416.751991
-11                               cloud_surface_albedo   409.845674
-2                      carbonmonoxide_sensor_altitude   374.145415
-13                                               year   373.267510
-
-Creating Geographic Folds
-├── ℹ️  Fold distribution by city:
-├── ℹ️    Fold 1: ['Kampala'] (5596 samples)
-├── ℹ️    Fold 2: ['Nairobi'] (1500 samples)
-├── ℹ️    Fold 3: ['Lagos'] (852 samples)
-├── ℹ️    Fold 4: ['Bujumbura'] (123 samples)
-
-ℹ️  Cross-validating LinearRegression...
-ℹ️  Fold 1: RMSE=43.316, MAE=12.051, R2=-8.117
-ℹ️  Fold 2: RMSE=25.208, MAE=10.349, R2=-0.019
-ℹ️  Fold 3: RMSE=51.141, MAE=25.833, R2=0.062
-ℹ️  Fold 4: RMSE=20.285, MAE=12.249, R2=0.170
-  Average: RMSE=34.988±12.670
-
-```
-- selectkbest prioritizes features related to CO, NO2, aerosol indices, O3, Categorical features (location, year) and Solar angles.
-- R2 is negative : the provided predictions are worse than predicting by the mean.
-- RMSE is unstable across the folds (sd=12.670), the model depends highly on the training data.
-- Linear model is too simple for this prediction problem
-
-### Model: xgboost, Selection Method: selectkbest
-```
-🎯 [00:10:24] RESULTS SUMMARY
-├── Model: xgboost
-├── RMSE: 27.644
-├── R²: 0.090
-├── Features: 15
-├── Selection Method: selectkbest
-├── Optimized: True
-├── Execution Time: 1m 45.3s
-
-                                              year   373.26751
-Creating Geographic Folds
-├── ℹ️  Fold distribution by city:
-├── ℹ️    Fold 1: ['Kampala'] (5596 samples)
-├── ℹ️    Fold 2: ['Nairobi'] (1500 samples)
-├── ℹ️    Fold 3: ['Lagos'] (852 samples)
-├── ℹ️    Fold 4: ['Bujumbura'] (123 samples)
-
-ℹ️  Cross-validating XGBRegressor...
-ℹ️  Fold 1: RMSE=13.314, MAE=9.017, R2=0.139
-ℹ️  Fold 2: RMSE=25.006, MAE=10.677, R2=-0.003
-ℹ️  Fold 3: RMSE=52.486, MAE=25.024, R2=0.012
-ℹ️  Fold 4: RMSE=19.768, MAE=11.821, R2=0.212
-  Average: RMSE=27.644±14.929
+| Model | Method | Features | RMSE | R² | Std Dev | Optimized | Time |
+|-------|--------|----------|------|-----|---------|-----------|------|
+| Linear | SelectKBest | 15 | 34.99 | **-1.976** | 12.67 | Non | 17s |
+| XGBoost | SelectKBest | 15 | 27.64 | 0.090 | 14.93 | Oui | 1m 45s |
+| XGBoost | RFE | 15 | 27.26 | **0.121** | 15.10 | Oui | 2m 10s |
+| LightGBM | SelectKBest | 15 | 27.67 | 0.083 | 14.84 | Oui | 31m 22s |
+| LightGBM | RFE | 15 | **27.22** | 0.114 | 14.98 | Oui | 34m 7s |
+| LightGBM | RFE | 20 | 27.44 | 0.089 | 14.57 | Oui | — |
 
 
-```
-- Better RMSE and R2, but the model is still unstable and can't distinguish between the WH0 airquality categories.
-
-### Model: xgboost, Selection Method: rfe
-
-```
-🎯 [00:29:58] RESULTS SUMMARY
-├── Model: xgboost
-├── RMSE: 27.257
-├── R²: 0.121
-├── Features: 15
-├── Selection Method: rfe
-├── Optimized: True
-├── Execution Time: 2m 10.3s
-
-ℹ️  Top 15 features selected by RFE:
-                                              Feature  Coefficient
-0            sulphurdioxide_so2_column_number_density            1
-1        sulphurdioxide_so2_column_number_density_amf            1
-2      sulphurdioxide_so2_slant_column_number_density            1
-3       sulphurdioxide_so2_column_number_density_15km            1
-4             carbonmonoxide_co_column_number_density            1
-5           nitrogendioxide_no2_column_number_density            1
-6   nitrogendioxide_tropospheric_no2_column_number...            1
-7   nitrogendioxide_stratospheric_no2_column_numbe...            1
-8     nitrogendioxide_no2_slant_column_number_density            1
-9   formaldehyde_tropospheric_hcho_column_number_d...            1
-10      formaldehyde_hcho_slant_column_number_density            1
-11                     ozone_o3_column_number_density            1
-12                 ozone_o3_column_number_density_amf            1
-13               ozone_o3_slant_column_number_density            1
-14                               cloud_surface_albedo            1
-
-ℹ️  Cross-validating XGBRegressor...
-ℹ️  Fold 1: RMSE=13.161, MAE=8.867, R2=0.158
-ℹ️  Fold 2: RMSE=24.956, MAE=10.797, R2=0.001
-ℹ️  Fold 3: RMSE=52.388, MAE=25.035, R2=0.016
-ℹ️  Fold 4: RMSE=18.524, MAE=11.679, R2=0.308
-  Average: RMSE=27.257±15.098
-
-```
-The model is even more unstable and can't distinguish between the WH0 airquality categories.
-
-### Model: lightgbm, Selection Method: rfe
-
-```
-🎯 [01:06:07] RESULTS SUMMARY
-├── Model: lightgbm
-├── RMSE: 27.667
-├── R²: 0.083
-├── Features: 15
-├── Selection Method: selectkbest
-├── Optimized: True
-├── Execution Time: 31m 22.4s
-
-ℹ️  Cross-validating LGBMRegressor...
-ℹ️  Fold 1: RMSE=13.669, MAE=9.213, R2=0.092
-ℹ️  Fold 2: RMSE=25.007, MAE=10.710, R2=-0.003
-ℹ️  Fold 3: RMSE=52.408, MAE=24.722, R2=0.015
-ℹ️  Fold 4: RMSE=19.582, MAE=11.783, R2=0.226
-  Average: RMSE=27.667±14.837
-```
-### Model: lightgbm, Selection Method: rfe
 
 
-```
-🎯 [01:49:53] RESULTS SUMMARY
-├── Model: lightgbm
-├── RMSE: 27.223
-├── R²: 0.114
-├── Features: 15
-├── Selection Method: rfe
-├── Optimized: True
-├── Execution Time: 34m 6.9s
+Best Overall: XGBoost + RFE (15 features) - R² = 0.121, RMSE = 27.26
 
-  Top 15 features selected by RFE:
-                                              Feature  Coefficient
-0            sulphurdioxide_so2_column_number_density            1
-1        sulphurdioxide_so2_column_number_density_amf            1
-2      sulphurdioxide_so2_slant_column_number_density            1
-3       sulphurdioxide_so2_column_number_density_15km            1
-4             carbonmonoxide_co_column_number_density            1
-5           nitrogendioxide_no2_column_number_density            1
-6   nitrogendioxide_tropospheric_no2_column_number...            1
-7   nitrogendioxide_stratospheric_no2_column_numbe...            1
-8     nitrogendioxide_no2_slant_column_number_density            1
-9   formaldehyde_tropospheric_hcho_column_number_d...            1
-10      formaldehyde_hcho_slant_column_number_density            1
-11                     ozone_o3_column_number_density            1
-12                 ozone_o3_column_number_density_amf            1
-13               ozone_o3_slant_column_number_density            1
-14                               cloud_surface_albedo            1
 
-ℹ️  Cross-validating LGBMRegressor...
-ℹ️  Fold 1: RMSE=13.683, MAE=9.038, R2=0.090
-ℹ️  Fold 2: RMSE=24.972, MAE=10.589, R2=0.000
-ℹ️  Fold 3: RMSE=52.221, MAE=24.598, R2=0.022
-ℹ️  Fold 4: RMSE=18.015, MAE=11.848, R2=0.345
-  Average: RMSE=27.223±14.984
+| Approach | Prioritizes | Spatial/Temporal Features |
+|----------|-------------|---------------------------|
+| SelectKBest | CO, NO2, solar angles, location, year |  Yes (location, year) |
+| RFE | Major pollutants (SO2, CO, NO2, O3), cloud albedo |  None selected |
 
-```
-- RFE prioritizes major pollutant column densities (SO2, CO, NO2, HCHO, O3), multiple measurement variants (AMF, slant columns) and Cloud surface albedo. It is curious that no temporal-spatial features were included.
 
-### Model: lightgbm, Selection Method: rfe, 20 features
 
-```
-🎯 [11:38:46] RESULTS SUMMARY
-├── Model: lightgbm
-├── RMSE: 27.442
-├── R²: 0.089
-├── Features: 20
-├── Selection Method: rfe
-├── Optimized: True
-├── Execution Time: -979.5 seconds
+SelectKBest finds location and year highly relevant (F-scores: 546 and 373), but RFE excludes them. 
 
-ℹ️  Cross-validating LGBMRegressor...
-ℹ️  Fold 1: RMSE=14.009, MAE=9.341, R2=0.046
-ℹ️  Fold 2: RMSE=24.870, MAE=10.457, R2=0.008
-ℹ️  Fold 3: RMSE=51.781, MAE=24.565, R2=0.039
-ℹ️  Fold 4: RMSE=19.109, MAE=11.992, R2=0.263
-  Average: RMSE=27.442±14.568
+Overall Performance Assessment
+After extensive testing across 3 models, 2 feature selection methods, and multiple configurations:
+- Best Configuration
 
-```
+    Model: XGBoost + RFE
+    R²: 0.121 (explains only 12.1% of PM2.5 variation)
+    RMSE: 27.26 ± 15.10 µg/m³
+Interpretation: Model is barely better than predicting the average PM2.5 for every observation
 
-After testing 3 different models with several configurations and optimized hyperparameters, the best result achieved is:
+- Critical Limitations
 
-R² = 0.121 (explains only 12% of PM2.5 variation)
-RMSE = 27.22 ± 15.0 (wildly inconsistent predictions) Model : lightgbm optimized, 15 features 
-This means the models are barely better than random guessing or predicting the average PM2.5 value for every observation. Moreover, it can't distinguish between the WH0 airquality categories.
-There is a significant geographic overfitting : The model learns Kampala's patterns (over represented city) reasonably well in comparison with others.
+**Poor Predictive Power**
+
+Even the best model (R² = 0.121) fails to explain 88% of variance
+Cannot distinguish between WHO air quality categories:
+
+Good (0-12 µg/m³)
+Moderate (12-35 µg/m³)
+Unhealthy (35-55 µg/m³)
+
+RMSE of 27 µg/m³ spans multiple health categories
+
+
+**Geographic Overfitting**
+
+Kampala bias: Model learns patterns from 61% of data
+Performance by city:
+
+Kampala: R² = 0.090-0.158 (acceptable)
+Nairobi: R² ≈ 0.000 (useless)
+Lagos: R² = 0.012-0.022 (near useless)
+Bujumbura: R² = 0.170-0.345 (best, despite only 123 samples. )
+
 
 ## Methodology
 
-[Describe your analytical approach:
-- Data preprocessing steps
-- Feature engineering strategy
-- Model selection rationale
-- Evaluation methodology]
+1. Data Preprocessing
 
-- Data preprocessing steps : 
-     - Loading the data
-     - Handling missing values (forward, backward fillin + dropping excessively missing values)
-     - Creating geographic folds
-- Feature engineering strategy :
-     - Extracting temporal features (day, month, hour...)
-     - Extracting geographic features (latitude_longitude instead of latitude and longitude)
-     - Encoding Categorical features (ex : location)
-     - Feature selection : Statistical method (selectkbes), RFE
-- Model selection :
-     - Models tested : linar regression, LightGBM, XGboost
+- Loading the data
+- Missing value handling:
+   Forward/backward fill for temporal continuity
+   Dropping features with >70% missing values
+- Geographic folding: Creating city-based validation splits to prevent data leakage
+
+2. Feature Engineering
+
+- Temporal features: Extraction of day, month, hour, day of week
+- Geographic features: Combined latitude-longitude encoding
+- Categorical encoding: One-hot encoding for location variables
+- Feature selection:
+  SelectKBest: Statistical method using F-scores
+  RFE (Recursive Feature Elimination): Model-based iterative selection
+
+3. Model Selection Rationale
+
+- Models tested : linar regression, LightGBM, XGboost
      Linear Regression as a baseline to understand if relationships are linear, XGBoost and LightGBM because they handle non-linear relationships and are robust to overfitting
-- Evaluation methodology : 
-     - Metrics : R2, RMSE
-    R2 calculates the percentage of variance explained by the model. (the higher the better)
-    RMSE calculates the route mean squared error. (The lower the better)
-    The stability of the model accross the folds was also taken into account
 
+4. Evaluation Methodology
+
+Metrics Used:
+
+   - R² Score: Percentage of variance explained (higher is better, max = 1.0)
+   - RMSE: Root Mean Squared Error in PM2.5 units (lower is better)
+   - Cross-fold stability: Standard deviation of RMSE across geographic folds
+
+Validation Strategy:
+
+   - Geographic cross-validation using city-based folds
+   - Prevents data leakage between training and validation
+   - Tests model generalization across different locations
+   - The stability of the model accross the folds was taken into account
+
+5. Hyperparameter Tuning
+
+   - Method: GridSearchCV with GroupKFold
+   - Grouping: By city to avoid data leakage
+   - Parameters tuned: Learning rate, max depth, number of estimators, regularization terms
+
+## Conclusion
+
+This project demonstrates the critical importance of **domain knowledge** and **appropriate data** in machine learning. While advanced algorithms (XGBoost, LightGBM) improved over linear baselines, they cannot compensate for:
+
+1. **Fundamental data limitations** (missing meteorology, traffic, temporal features)
+2. **Geographic bias** (61% Kampala overrepresentation)
+3. **Inappropriate problem framing** (regression vs health-category classification)
+
+The surprisingly strong performance on Bujumbura (R² = 0.345 despite only 123 samples) suggests that **local patterns matter more than data volume**. This validates the recommendation for city-specific models.
+
+**Potential improvements**:
+1. Implement stratified oversampling to balance cities
+2. Redesign as classification problem for actionable health warnings
+3. Pilot city-specific models starting with Kampala and Bujumbura
+
+
+---
 ## Authors
 
-[Add team member names and task distribution:
 - **ALAOUI-MRANI Fatima-ezzahra**: Notebook, Evaluator, MLOPS, Evaluation and business impact.
 - **AJARRA Ghita**: Notebook, Model trainer, MLOPS, Evaluation and business impact.
 - **SALAME Hajar**: Notebook, Feature engineering, MLOPS, Evaluation and business impact.
 
-Example:
-- **Alice Dupont**: Data preprocessing, feature engineering, model evaluation
-- **Bob Martin**: Model training, hyperparameter optimization, documentation]
